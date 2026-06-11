@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/analyze-vibe.js": { "maxDuration": 45 }, 
+    "api/create-link.js": { "maxDuration": 10 }
+  }
+}
