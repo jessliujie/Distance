@@ -7,28 +7,30 @@ const redis = new Redis({
 });
 
 module.exports = async function handler(req, res) {
-  // 1. 鉴权：校验自动发货平台传入的 key
-  const { key } = req.query;
-  if (key !== process.env.WEBHOOK_SECRET) {
-    return res.status(403).json({ error: 'Unauthorized' });
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  const key = req.query.key || (req.body && req.body.key);
+  if (!key || key !== process.env.WEBHOOK_SECRET) {
+    return res.status(403).json({ error: 'Unauthorized: 密钥校验失败' });
   }
 
   try {
-    // 2. 生成唯一 Token
     const token = uuidv4();
     const redisKey = `vibe_link:${token}`;
     
-    // 3. 存入 Redis，设置 7 天 (604800秒) 过期
     await redis.set(redisKey, 'unused', { ex: 604800 });
 
-    // 4. 拼接完整 URL (假设域名为 face-jessii.vercel.app)
-    const baseUrl = req.headers.host.includes('localhost') 
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
+    const protocol = req.headers['x-forwarded-proto'] || 'https';
+    
+    const baseUrl = host.includes('localhost') 
       ? 'http://localhost:3000' 
-      : `https://${req.headers.host}`;
+      : `${protocol}://${host}`;
       
     const finalUrl = `${baseUrl}/?token=${token}`;
 
-    // 5. 返回给自动发货平台
     res.status(200).json({ 
       success: true, 
       url: finalUrl,
@@ -36,6 +38,6 @@ module.exports = async function handler(req, res) {
     });
   } catch (error) {
     console.error('生成链接失败:', error);
-    res.status(500).json({ error: 'Redis 服务异常' });
+    res.status(500).json({ error: 'Redis 服务异常，请稍后重试' });
   }
 };

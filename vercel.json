@@ -1,6 +1,17 @@
 {
   "functions": {
-    "api/analyze-vibe.js": { "maxDuration": 45 }, 
-    "api/create-link.js": { "maxDuration": 10 }
-  }
+    "api/analyze-vibe.js": { "maxDuration": 10 }, 
+    "api/create-link.js": { "maxDuration": 10 },
+    "api/verify-link.js": { "maxDuration": 10 }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    }
+  ]
 }
